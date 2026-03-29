@@ -1,232 +1,1047 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aesthetic Boba App</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-        
-        body { 
-            font-family: 'Inter', sans-serif; 
-            background-color: #e5e7eb; 
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            min-height: 100vh; 
-            margin: 0; 
-        }
-        
-        .app-container { 
-            width: 375px; 
-            height: 812px; 
-            background: #f8f9fa; 
-            border-radius: 40px; 
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); 
-            overflow: hidden; 
-            position: relative; 
-            border: 8px solid #ffffff;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Brûlée — Specialty Coffee</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5EFE6;
+    --parchment: #EDE3D5;
+    --caramel: #C8965A;
+    --caramel-dark: #A3743E;
+    --espresso: #2C1A0E;
+    --espresso-mid: #4A2F1A;
+    --warm-gray: #8C7B6B;
+    --foam: #FBF7F1;
+    --gold: #D4A849;
+    --shadow: rgba(44,26,14,0.18);
+  }
 
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        
-        /* The animation class for the flying image */
-        .flying-boba {
-            position: fixed;
-            z-index: 100;
-            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-            pointer-events: none;
-            filter: drop-shadow(0 20px 13px rgba(0, 0, 0, 0.15));
-        }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        .hero-image-container {
-            transition: transform 0.3s ease;
-        }
-        
-        .hero-image-container:active {
-            transform: scale(0.95);
-        }
-    </style>
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--espresso);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Sans', sans-serif;
+    overflow: hidden;
+  }
+
+  /* ─── PHONE SHELL ─── */
+  #app {
+    width: 390px;
+    height: 844px;
+    background: var(--cream);
+    border-radius: 48px;
+    overflow: hidden;
+    position: relative;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.08),
+      0 40px 100px rgba(0,0,0,0.6),
+      inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+
+  /* ─── SCREENS ─── */
+  .screen {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    background: var(--cream);
+    transition: transform 0.55s cubic-bezier(0.77,0,0.175,1), opacity 0.45s ease;
+    display: flex; flex-direction: column;
+    will-change: transform;
+  }
+  .screen.hidden-left  { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+  .screen.hidden-right { transform: translateX(100%);  opacity: 0; pointer-events: none; }
+  .screen.active       { transform: translateX(0);     opacity: 1; pointer-events: all; }
+
+  /* ─── NOISE TEXTURE OVERLAY ─── */
+  .screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.6;
+    border-radius: 48px;
+  }
+
+  /* ─── STATUS BAR ─── */
+  .status-bar {
+    padding: 16px 28px 0;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .status-time {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 500;
+    color: var(--espresso);
+  }
+  .status-icons { display: flex; gap: 6px; align-items: center; }
+  .status-icons svg { opacity: 0.7; }
+
+  /* ─── TOP BAR ─── */
+  .top-bar {
+    padding: 10px 24px 0;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .top-bar .brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 600; letter-spacing: -0.02em;
+    color: var(--espresso);
+  }
+  .top-bar .brand em { color: var(--caramel); font-style: italic; }
+  .icon-btn {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--parchment);
+    transition: background 0.2s, transform 0.15s;
+    position: relative;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn svg { color: var(--espresso); }
+  .cart-count {
+    position: absolute; top: -3px; right: -3px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--caramel);
+    font-size: 10px; font-weight: 500; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transform: scale(0); transition: opacity 0.2s, transform 0.2s;
+  }
+  .cart-count.show { opacity: 1; transform: scale(1); }
+
+  /* ─── DRINK TABS ─── */
+  .drink-tabs {
+    padding: 14px 24px 0;
+    display: flex; gap: 8px; overflow-x: auto; flex-shrink: 0;
+    scrollbar-width: none;
+  }
+  .drink-tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    white-space: nowrap;
+    padding: 8px 18px;
+    border-radius: 24px;
+    border: 1.5px solid var(--parchment);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 400;
+    color: var(--warm-gray);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    flex-shrink: 0;
+  }
+  .tab-btn.active {
+    background: var(--espresso);
+    border-color: var(--espresso);
+    color: var(--cream);
+    font-weight: 500;
+  }
+
+  /* ─── HERO IMAGE ZONE ─── */
+  .hero-zone {
+    flex: 1; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .hero-bg-circle {
+    position: absolute;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--parchment) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .hero-img {
+    position: relative; z-index: 2;
+    max-height: 320px; max-width: 320px;
+    object-fit: contain;
+    filter: drop-shadow(0 20px 40px var(--shadow));
+    transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    user-select: none;
+  }
+  .hero-img.swap-out { opacity: 0; transform: scale(0.88) translateY(10px); }
+  .hero-img.swap-in  { opacity: 1; transform: scale(1)   translateY(0); }
+
+  /* floating price badge */
+  .price-badge {
+    position: absolute;
+    top: 18px; right: 24px;
+    background: var(--espresso);
+    color: var(--cream);
+    padding: 8px 16px;
+    border-radius: 24px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px; font-weight: 500;
+    letter-spacing: -0.02em;
+    transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 3;
+  }
+  .price-badge.bump { transform: scale(1.12); }
+
+  /* flavor tag */
+  .flavor-tag {
+    position: absolute;
+    bottom: 18px; left: 24px;
+    background: var(--gold);
+    color: var(--espresso);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    z-index: 3;
+  }
+
+  /* ─── DRINK INFO ─── */
+  .drink-info {
+    padding: 0 24px;
+    flex-shrink: 0;
+  }
+  .drink-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 34px; font-weight: 600; line-height: 1.1;
+    color: var(--espresso);
+    letter-spacing: -0.03em;
+    transition: opacity 0.25s ease;
+  }
+  .drink-desc {
+    font-size: 13px; font-weight: 300;
+    color: var(--warm-gray);
+    margin-top: 4px; line-height: 1.55;
+    transition: opacity 0.25s ease;
+  }
+
+  /* ─── SIZE SELECTOR ─── */
+  .size-row {
+    padding: 12px 24px 0;
+    display: flex; gap: 10px;
+    flex-shrink: 0;
+  }
+  .size-btn {
+    flex: 1; height: 44px;
+    border-radius: 14px;
+    border: 1.5px solid var(--parchment);
+    background: transparent;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500;
+    color: var(--warm-gray);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1px;
+    transition: all 0.2s ease;
+  }
+  .size-btn span { font-size: 10px; font-weight: 300; color: var(--warm-gray); }
+  .size-btn.active {
+    background: var(--caramel);
+    border-color: var(--caramel);
+    color: #fff;
+  }
+  .size-btn.active span { color: rgba(255,255,255,0.75); }
+
+  /* ─── ADD-ON LABEL ─── */
+  .section-label {
+    padding: 14px 24px 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .section-label h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-weight: 500; color: var(--espresso);
+  }
+  .section-label a {
+    font-size: 12px; color: var(--caramel); text-decoration: none; font-weight: 500;
+  }
+
+  /* ─── ADD-ON CAROUSEL ─── */
+  .addon-carousel {
+    padding: 0 24px 0;
+    display: flex; gap: 12px;
+    overflow-x: auto; flex-shrink: 0;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .addon-carousel::-webkit-scrollbar { display: none; }
+
+  .addon-card {
+    flex-shrink: 0;
+    width: 82px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    cursor: pointer;
+    position: relative;
+  }
+  .addon-img-wrap {
+    width: 72px; height: 72px;
+    border-radius: 20px;
+    background: var(--parchment);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    border: 2px solid transparent;
+    transition: border-color 0.2s, transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s;
+    position: relative;
+  }
+  .addon-card.selected .addon-img-wrap {
+    border-color: var(--caramel);
+    transform: scale(1.08) translateY(-3px);
+    box-shadow: 0 8px 20px rgba(200,150,90,0.3);
+  }
+  .addon-img-wrap img {
+    width: 58px; height: 58px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 8px rgba(44,26,14,0.2));
+    transition: transform 0.25s ease;
+  }
+  .addon-check {
+    position: absolute; top: -4px; right: -4px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--caramel);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transform: scale(0);
+    transition: opacity 0.2s, transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .addon-card.selected .addon-check { opacity: 1; transform: scale(1); }
+  .addon-name {
+    font-size: 11px; font-weight: 400; color: var(--warm-gray);
+    text-align: center; line-height: 1.3;
+  }
+
+  /* ─── BOTTOM ACTION ─── */
+  .bottom-action {
+    padding: 14px 24px 28px;
+    flex-shrink: 0;
+  }
+  .add-btn {
+    width: 100%; height: 58px;
+    border-radius: 20px;
+    border: none; cursor: pointer;
+    background: var(--espresso);
+    color: var(--cream);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-weight: 500;
+    letter-spacing: 0.01em;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+    box-shadow: 0 6px 24px rgba(44,26,14,0.22);
+  }
+  .add-btn:active { transform: scale(0.97); box-shadow: 0 3px 12px rgba(44,26,14,0.18); }
+  .add-btn .total-preview {
+    background: rgba(255,255,255,0.12);
+    padding: 4px 12px; border-radius: 12px;
+    font-size: 16px;
+  }
+
+  /* ─── CART SCREEN ─── */
+  #screen-cart {
+    background: var(--foam);
+  }
+
+  .cart-header {
+    padding: 56px 24px 16px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .back-btn {
+    width: 38px; height: 38px;
+    border-radius: 50%; border: 1.5px solid var(--parchment);
+    background: transparent; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .back-btn:hover { background: var(--parchment); }
+  .cart-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 600; color: var(--espresso);
+    letter-spacing: -0.02em;
+  }
+
+  .cart-items {
+    flex: 1; overflow-y: auto; padding: 0 24px;
+    scrollbar-width: none;
+  }
+  .cart-items::-webkit-scrollbar { display: none; }
+
+  .cart-item {
+    background: var(--cream);
+    border-radius: 24px;
+    padding: 18px;
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 16px;
+    box-shadow: 0 4px 16px rgba(44,26,14,0.06);
+    animation: slideUp 0.35s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .cart-visual {
+    width: 80px; height: 80px;
+    border-radius: 18px;
+    background: var(--parchment);
+    position: relative; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cart-visual img.cv-drink {
+    width: 58px; height: 58px; object-fit: contain;
+    filter: drop-shadow(0 4px 8px var(--shadow));
+  }
+  .cart-visual img.cv-addon {
+    position: absolute;
+    width: 34px; height: 34px; object-fit: contain;
+    bottom: -6px; right: -6px;
+    filter: drop-shadow(0 3px 6px var(--shadow));
+    border-radius: 10px;
+    background: var(--cream);
+    padding: 2px;
+  }
+
+  .cart-item-info { flex: 1; }
+  .cart-item-info .ci-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 19px; font-weight: 500; color: var(--espresso); line-height: 1.2;
+  }
+  .cart-item-info .ci-sub {
+    font-size: 12px; color: var(--warm-gray); margin-top: 3px;
+  }
+  .cart-item-info .ci-price {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px; font-weight: 500; color: var(--caramel);
+    margin-top: 6px;
+  }
+
+  .remove-btn {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 1.5px solid var(--parchment); background: transparent;
+    cursor: pointer; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--warm-gray); font-size: 18px; line-height: 1;
+    transition: background 0.2s, color 0.2s;
+  }
+  .remove-btn:hover { background: #fce4e4; color: #c0392b; border-color: #fce4e4; }
+
+  .cart-empty {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; color: var(--warm-gray); padding-bottom: 60px;
+  }
+  .cart-empty svg { opacity: 0.3; }
+  .cart-empty p { font-size: 15px; }
+
+  .cart-summary {
+    padding: 16px 24px;
+    background: var(--cream);
+    border-top: 1.5px solid var(--parchment);
+    flex-shrink: 0;
+  }
+  .summary-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px; color: var(--warm-gray); padding: 4px 0;
+  }
+  .summary-row.total {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px; font-weight: 600; color: var(--espresso);
+    margin-top: 6px; padding-top: 10px;
+    border-top: 1px solid var(--parchment);
+  }
+  .checkout-btn {
+    width: 100%; height: 56px;
+    border-radius: 18px; border: none; cursor: pointer;
+    background: var(--caramel);
+    color: #fff;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-weight: 500;
+    margin-top: 12px;
+    transition: transform 0.15s, background 0.2s;
+    box-shadow: 0 6px 20px rgba(200,150,90,0.35);
+  }
+  .checkout-btn:active { transform: scale(0.97); }
+
+  /* ─── RECEIPT SCREEN ─── */
+  #screen-receipt {
+    background: var(--espresso);
+  }
+  #screen-receipt::before { display: none; }
+
+  .receipt-header {
+    padding: 56px 24px 24px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .receipt-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 500; color: var(--cream); letter-spacing: -0.02em;
+  }
+  .receipt-back { border-color: rgba(255,255,255,0.2); }
+  .receipt-back svg { color: var(--cream) !important; }
+
+  .receipt-body {
+    flex: 1; padding: 0 24px; overflow-y: auto; scrollbar-width: none;
+  }
+  .receipt-body::-webkit-scrollbar { display: none; }
+
+  .receipt-card {
+    background: var(--foam);
+    border-radius: 28px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .receipt-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--caramel), var(--gold), var(--caramel));
+  }
+
+  .receipt-brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px; font-weight: 600; color: var(--espresso);
+    letter-spacing: -0.02em; margin-bottom: 4px;
+  }
+  .receipt-brand em { color: var(--caramel); font-style: italic; }
+  .receipt-date { font-size: 12px; color: var(--warm-gray); margin-bottom: 20px; }
+
+  .receipt-divider {
+    border: none; border-top: 1px dashed var(--parchment);
+    margin: 16px 0;
+  }
+
+  .receipt-line {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 12px;
+  }
+  .receipt-line .rl-name { font-size: 14px; color: var(--espresso); font-weight: 400; flex: 1; }
+  .receipt-line .rl-sub { font-size: 11px; color: var(--warm-gray); }
+  .receipt-line .rl-price { font-size: 14px; color: var(--espresso); font-weight: 500; flex-shrink: 0; }
+
+  .receipt-total {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 6px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px; font-weight: 600; color: var(--espresso);
+  }
+
+  /* barcode */
+  .barcode-wrap {
+    margin-top: 20px; text-align: center;
+  }
+  .barcode-svg { width: 100%; height: 60px; }
+  .barcode-num {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px; letter-spacing: 0.15em;
+    color: var(--warm-gray); margin-top: 6px;
+  }
+
+  .receipt-footer {
+    padding: 20px 24px 36px; text-align: center; flex-shrink: 0;
+  }
+  .done-btn {
+    width: 100%; height: 56px; border-radius: 18px; border: none; cursor: pointer;
+    background: var(--caramel);
+    color: #fff; font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-weight: 500;
+    transition: transform 0.15s;
+    box-shadow: 0 6px 20px rgba(200,150,90,0.25);
+  }
+  .done-btn:active { transform: scale(0.97); }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--espresso); color: var(--cream);
+    padding: 10px 22px; border-radius: 50px;
+    font-size: 13px; font-weight: 400;
+    white-space: nowrap;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s, transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
 </head>
 <body>
 
-    <div class="app-container flex flex-col relative" id="app">
-        
-        <div class="flex justify-between items-center p-6 pt-12">
-            <button class="w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-sm">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
-            </button>
-            <button class="w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-sm relative">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 01-8 0"/></svg>
-                <span class="absolute top-0 right-0 w-3 h-3 bg-red-500 rounded-full border-2 border-white" id="cart-badge" style="display: none;"></span>
-            </button>
-        </div>
+<div id="app">
 
-        <div class="flex-1 flex flex-col justify-center items-center px-6 -mt-10">
-            <div class="hero-image-container w-64 h-64 relative flex justify-center items-center" id="hero-container">
-                <img src="drink1.png" alt="Thai Tea" id="hero-img" class="max-w-full max-h-full object-contain drop-shadow-2xl z-10">
-            </div>
-            
-            <div class="w-full mt-8">
-                <h1 class="text-2xl font-bold text-gray-900" id="product-title">Classic Thai Tea</h1>
-                <p class="text-sm text-gray-500 mt-1" id="product-desc">Rich, creamy, and perfectly brewed.</p>
-                
-                <div class="flex justify-between items-end mt-6">
-                    <div>
-                        <p class="text-xs text-gray-500 font-medium mb-2">Size:</p>
-                        <div class="flex space-x-2">
-                            <button class="w-10 h-10 rounded-xl bg-white text-gray-600 font-medium shadow-sm hover:bg-gray-50" onclick="updatePrice(4.00, this)">S</button>
-                            <button class="w-10 h-10 rounded-xl bg-black text-white font-medium shadow-sm size-btn-active" onclick="updatePrice(4.50, this)">M</button>
-                            <button class="w-10 h-10 rounded-xl bg-white text-gray-600 font-medium shadow-sm hover:bg-gray-50" onclick="updatePrice(5.00, this)">L</button>
-                        </div>
-                    </div>
-                    <div class="text-right">
-                        <p class="text-3xl font-bold text-gray-900" id="price">4.50€</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <!-- ═══════════════ SCREEN: ORDER ═══════════════ -->
+  <div class="screen active" id="screen-order">
 
-        <div class="pb-8 pt-4 bg-white rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.05)]">
-            <div class="px-6 mb-4 flex justify-between items-center">
-                <p class="text-sm font-semibold text-gray-900">Explore Menu</p>
-                <p class="text-xs text-gray-400">Swipe →</p>
-            </div>
-            
-            <div class="flex overflow-x-auto hide-scrollbar px-6 space-x-4 pb-4">
-                
-                <div class="min-w-[100px] flex flex-col items-center cursor-pointer" onclick="selectDrink(this, 'drink1.png', 'Classic Thai Tea', 'Rich, creamy, and perfectly brewed.', 4.50)">
-                    <div class="w-20 h-20 bg-gray-50 rounded-2xl p-2 flex justify-center items-center shadow-sm border border-gray-100 relative">
-                        <img src="drink1.png" class="max-w-full max-h-full drop-shadow-md menu-img">
-                        <div class="absolute -bottom-2 -right-2 w-6 h-6 bg-black text-white rounded-full flex items-center justify-center text-xs font-bold shadow-md">+</div>
-                    </div>
-                    <p class="text-[10px] font-medium mt-3 text-center text-gray-700">Thai Tea</p>
-                </div>
-
-                <div class="min-w-[100px] flex flex-col items-center cursor-pointer" onclick="selectDrink(this, 'drink2.png', 'Strawberry Dream', 'Sweet strawberry milk with boba.', 5.20)">
-                    <div class="w-20 h-20 bg-gray-50 rounded-2xl p-2 flex justify-center items-center shadow-sm border border-gray-100 relative">
-                        <img src="drink2.png" class="max-w-full max-h-full drop-shadow-md menu-img">
-                        <div class="absolute -bottom-2 -right-2 w-6 h-6 bg-black text-white rounded-full flex items-center justify-center text-xs font-bold shadow-md">+</div>
-                    </div>
-                    <p class="text-[10px] font-medium mt-3 text-center text-gray-700">Strawberry</p>
-                </div>
-
-                <div class="min-w-[100px] flex flex-col items-center cursor-pointer" onclick="selectDrink(this, 'drink3.png', 'Taro Swirl', 'Earthy taro root with whole milk.', 4.80)">
-                    <div class="w-20 h-20 bg-gray-50 rounded-2xl p-2 flex justify-center items-center shadow-sm border border-gray-100 relative">
-                        <img src="drink3.png" class="max-w-full max-h-full drop-shadow-md menu-img">
-                        <div class="absolute -bottom-2 -right-2 w-6 h-6 bg-black text-white rounded-full flex items-center justify-center text-xs font-bold shadow-md">+</div>
-                    </div>
-                    <p class="text-[10px] font-medium mt-3 text-center text-gray-700">Taro</p>
-                </div>
-
-                <div class="min-w-[100px] flex flex-col items-center cursor-pointer" onclick="selectDrink(this, 'drink4.png', 'Premium Matcha', 'Ceremonial grade matcha latte.', 5.50)">
-                    <div class="w-20 h-20 bg-gray-50 rounded-2xl p-2 flex justify-center items-center shadow-sm border border-gray-100 relative">
-                        <img src="drink4.png" class="max-w-full max-h-full drop-shadow-md menu-img">
-                        <div class="absolute -bottom-2 -right-2 w-6 h-6 bg-black text-white rounded-full flex items-center justify-center text-xs font-bold shadow-md">+</div>
-                    </div>
-                    <p class="text-[10px] font-medium mt-3 text-center text-gray-700">Matcha</p>
-                </div>
-
-                <div class="min-w-[100px] flex flex-col items-center cursor-pointer" onclick="selectDrink(this, 'drink5.png', 'Brown Sugar Boba', 'Tiger stripes with caramelized sugar.', 5.00)">
-                    <div class="w-20 h-20 bg-gray-50 rounded-2xl p-2 flex justify-center items-center shadow-sm border border-gray-100 relative">
-                        <img src="drink5.png" class="max-w-full max-h-full drop-shadow-md menu-img">
-                        <div class="absolute -bottom-2 -right-2 w-6 h-6 bg-black text-white rounded-full flex items-center justify-center text-xs font-bold shadow-md">+</div>
-                    </div>
-                    <p class="text-[10px] font-medium mt-3 text-center text-gray-700">Brown Sugar</p>
-                </div>
-
-                 <div class="min-w-[100px] flex flex-col items-center cursor-pointer" onclick="selectDrink(this, 'drink6.png', 'Tiger Milk Tea', 'Classic milk tea with brown sugar drip.', 5.00)">
-                    <div class="w-20 h-20 bg-gray-50 rounded-2xl p-2 flex justify-center items-center shadow-sm border border-gray-100 relative">
-                        <img src="drink6.png" class="max-w-full max-h-full drop-shadow-md menu-img">
-                        <div class="absolute -bottom-2 -right-2 w-6 h-6 bg-black text-white rounded-full flex items-center justify-center text-xs font-bold shadow-md">+</div>
-                    </div>
-                    <p class="text-[10px] font-medium mt-3 text-center text-gray-700">Tiger Milk</p>
-                </div>
-            </div>
-            
-            <div class="px-6 mt-4">
-                <button class="w-full py-4 bg-black text-white rounded-2xl font-semibold shadow-lg active:scale-95 transition-transform" onclick="addToCart()">Add to Cart</button>
-            </div>
-        </div>
+    <div class="status-bar">
+      <span class="status-time" id="clock">9:41</span>
+      <div class="status-icons">
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><rect x="0" y="3" width="3" height="9" rx="1" fill="#2C1A0E"/><rect x="4.5" y="2" width="3" height="10" rx="1" fill="#2C1A0E"/><rect x="9" y="0" width="3" height="12" rx="1" fill="#2C1A0E"/><rect x="13.5" y="0" width="2.5" height="12" rx="1" fill="#2C1A0E" opacity="0.3"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 2C5.5 2 3.3 3.1 1.8 4.8L0 3C2 1.1 4.9 0 8 0s6 1.1 8 3l-1.8 1.8C12.7 3.1 10.5 2 8 2z" fill="#2C1A0E"/><path d="M8 6c-1.4 0-2.6.6-3.5 1.5L3 6c1.3-1.3 3.1-2 5-2s3.7.7 5 2l-1.5 1.5C10.6 6.6 9.4 6 8 6z" fill="#2C1A0E"/><circle cx="8" cy="10" r="2" fill="#2C1A0E"/></svg>
+        <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x="0" y="1" width="22" height="10" rx="3" stroke="#2C1A0E" stroke-width="1.5" opacity="0.5"/><rect x="1.5" y="2.5" width="16" height="7" rx="2" fill="#2C1A0E"/><path d="M23 4.5v3c.8-.4 1.3-1 1.3-1.5S23.8 4.9 23 4.5z" fill="#2C1A0E" opacity="0.5"/></svg>
+      </div>
     </div>
 
-    <script>
-        let currentPrice = 4.50;
-        let isAnimating = false;
+    <div class="top-bar">
+      <span class="brand"><em>Brûlée</em> Coffee</span>
+      <div style="position:relative">
+        <button class="icon-btn" id="cart-icon-btn" onclick="goTo('cart')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          <span class="cart-count" id="cart-count">0</span>
+        </button>
+      </div>
+    </div>
 
-        function updatePrice(basePrice, btn) {
-            currentPrice = basePrice;
-            document.getElementById('price').innerText = currentPrice.toFixed(2) + '€';
-            
-            // Reset button styles
-            let buttons = btn.parentElement.children;
-            for(let b of buttons) {
-                b.className = "w-10 h-10 rounded-xl bg-white text-gray-600 font-medium shadow-sm hover:bg-gray-50";
-            }
-            // Set active style
-            btn.className = "w-10 h-10 rounded-xl bg-black text-white font-medium shadow-sm size-btn-active";
-        }
+    <div class="drink-tabs" id="drink-tabs"></div>
 
-        function selectDrink(element, imageSrc, title, desc, price) {
-            if (isAnimating) return; // Prevent clicking while animating
-            isAnimating = true;
+    <div class="hero-zone">
+      <div class="hero-bg-circle"></div>
+      <img class="hero-img swap-in" id="hero-img" src="drink1.png" alt="" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'220\' height=\'280\' viewBox=\'0 0 220 280\'%3E%3Cdefs%3E%3ClinearGradient id=\'cup\' x1=\'0%25\' y1=\'0%25\' x2=\'100%25\' y2=\'100%25\'%3E%3Cstop offset=\'0%25\' stop-color=\'%23C8965A\'/%3E%3Cstop offset=\'100%25\' stop-color=\'%23A3743E\'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse cx=\'110\' cy=\'58\' rx=\'55\' ry=\'18\' fill=\'%23EDE3D5\'/%3E%3Cellipse cx=\'110\' cy=\'58\' rx=\'44\' ry=\'13\' fill=\'%23C8A882\'/%3E%3Crect x=\'60\' y=\'58\' width=\'100\' height=\'160\' rx=\'10\' fill=\'url(%23cup)\'/%3E%3Cellipse cx=\'110\' cy=\'218\' rx=\'50\' ry=\'12\' fill=\'%23A3743E\'/%3E%3Crect x=\'158\' y=\'100\' width=\'28\' height=\'14\' rx=\'7\' fill=\'%23EDE3D5\'/%3E%3C/svg%3E'">
+      <div class="price-badge" id="price-badge">$5.50</div>
+      <div class="flavor-tag" id="flavor-tag">Signature Blend</div>
+    </div>
 
-            const heroImg = document.getElementById('hero-img');
-            const menuImg = element.querySelector('.menu-img');
-            
-            // 1. Get positions for the animation
-            const startRect = menuImg.getBoundingClientRect();
-            const endRect = heroImg.getBoundingClientRect();
+    <div class="drink-info">
+      <div class="drink-name" id="drink-name">Caramel Macchiato</div>
+      <div class="drink-desc" id="drink-desc">Velvety espresso, steamed milk &amp; buttery caramel drizzle</div>
+    </div>
 
-            // 2. Create a clone to animate
-            const clone = menuImg.cloneNode(true);
-            clone.classList.add('flying-boba');
-            clone.style.width = startRect.width + 'px';
-            clone.style.height = startRect.height + 'px';
-            clone.style.top = startRect.top + 'px';
-            clone.style.left = startRect.left + 'px';
-            document.body.appendChild(clone);
+    <div class="size-row" id="size-row"></div>
 
-            // 3. Trigger the animation in the next frame
-            requestAnimationFrame(() => {
-                clone.style.top = endRect.top + 'px';
-                clone.style.left = endRect.left + 'px';
-                clone.style.width = endRect.width + 'px';
-                clone.style.height = endRect.height + 'px';
-                
-                // Fade out old hero image
-                heroImg.style.opacity = '0';
-                heroImg.style.transform = 'scale(0.8)';
-            });
+    <div class="section-label">
+      <h3>Sweet Pairings</h3>
+      <a href="#">See all</a>
+    </div>
 
-            // 4. Update UI details immediately
-            document.getElementById('product-title').innerText = title;
-            document.getElementById('product-desc').innerText = desc;
-            updatePrice(price, document.querySelector('.size-btn-active'));
+    <div class="addon-carousel" id="addon-carousel"></div>
 
-            // 5. Cleanup after animation completes
-            setTimeout(() => {
-                heroImg.src = imageSrc; // Swap the actual image
-                heroImg.style.opacity = '1';
-                heroImg.style.transform = 'scale(1)';
-                clone.remove(); // Remove the flying clone
-                isAnimating = false;
-            }, 600); // Matches the CSS transition time
-        }
+    <div class="bottom-action">
+      <button class="add-btn" id="add-btn" onclick="addToCart()">
+        Add to Order
+        <span class="total-preview" id="btn-total">$5.50</span>
+      </button>
+    </div>
 
-        function addToCart() {
-            const badge = document.getElementById('cart-badge');
-            badge.style.display = 'block';
-            
-            // Little bounce animation for the hero image to confirm
-            const hero = document.getElementById('hero-container');
-            hero.style.transform = 'scale(1.05)';
-            setTimeout(() => {
-                hero.style.transform = 'scale(1)';
-            }, 150);
-        }
-    </script>
+  </div><!-- /screen-order -->
+
+
+  <!-- ═══════════════ SCREEN: CART ═══════════════ -->
+  <div class="screen hidden-right" id="screen-cart">
+
+    <div class="cart-header">
+      <button class="back-btn" onclick="goTo('order')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </button>
+      <h2>Your Order</h2>
+    </div>
+
+    <div class="cart-items" id="cart-items-list"></div>
+
+    <div id="cart-bottom">
+      <div class="cart-summary" id="cart-summary"></div>
+    </div>
+
+  </div><!-- /screen-cart -->
+
+
+  <!-- ═══════════════ SCREEN: RECEIPT ═══════════════ -->
+  <div class="screen hidden-right" id="screen-receipt">
+
+    <div class="receipt-header">
+      <button class="back-btn receipt-back" onclick="goTo('cart')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </button>
+      <h2>Your Receipt</h2>
+    </div>
+
+    <div class="receipt-body" id="receipt-body"></div>
+
+    <div class="receipt-footer">
+      <button class="done-btn" onclick="newOrder()">Start New Order</button>
+    </div>
+
+  </div><!-- /screen-receipt -->
+
+  <div class="toast" id="toast"></div>
+
+</div><!-- /app -->
+
+<script>
+/* ═══════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════ */
+const drinks = [
+  { id:1, name:'Caramel Macchiato', desc:'Velvety espresso, steamed milk & buttery caramel drizzle', tag:'Signature Blend', prices:{S:4.75,M:5.50,L:6.25}, img:'drink1.png' },
+  { id:2, name:'Oat Honey Latte',   desc:'Cold-pressed espresso, oat milk & a touch of raw wildflower honey', tag:'Plant Based', prices:{S:5.00,M:5.75,L:6.50}, img:'drink2.png' },
+  { id:3, name:'Vanilla Cold Brew', desc:'18-hour steep, vanilla bean concentrate, served over clear ice', tag:'Iced',          prices:{S:5.25,M:6.00,L:6.75}, img:'drink3.png' },
+  { id:4, name:'Café Brûlée',       desc:'Dark roast, torched brown sugar syrup, heavy cream float',         tag:'Chef\'s Pick',  prices:{S:5.50,M:6.25,L:7.00}, img:'drink4.png' },
+  { id:5, name:'Dirty Chai',        desc:'Double shot espresso in a spiced masala chai with oat milk',       tag:'Spiced',        prices:{S:5.00,M:5.75,L:6.50}, img:'drink5.png' },
+];
+
+const addons = [
+  { id:1, name:'Almond Croissant', price:3.50, img:'addon1.png' },
+  { id:2, name:'Butter Mochi',     price:2.75, img:'addon2.png' },
+  { id:3, name:'Cardamom Roll',    price:3.25, img:'addon3.png' },
+  { id:4, name:'Matcha Madeline',  price:2.50, img:'addon4.png' },
+  { id:5, name:'Espresso Brownie', price:3.00, img:'addon5.png' },
+];
+
+const sizes = ['S','M','L'];
+const sizeLabel = { S:'8 oz', M:'12 oz', L:'16 oz' };
+
+/* ═══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+let state = {
+  activeDrink: 0,
+  activeSize: 'M',
+  activeAddon: null,
+  cart: [],
+  currentScreen: 'order',
+};
+
+/* ═══════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════ */
+function init() {
+  buildDrinkTabs();
+  buildSizeRow();
+  buildAddonCarousel();
+  updateOrderView(false);
+  updateClock();
+  setInterval(updateClock, 10000);
+}
+
+function updateClock() {
+  const d = new Date();
+  const h = d.getHours(); const m = d.getMinutes();
+  document.getElementById('clock').textContent =
+    `${h % 12 || 12}:${String(m).padStart(2,'0')}`;
+}
+
+/* ═══════════════════════════════════════════
+   BUILD DRINK TABS
+═══════════════════════════════════════════ */
+function buildDrinkTabs() {
+  const el = document.getElementById('drink-tabs');
+  el.innerHTML = drinks.map((d,i) =>
+    `<button class="tab-btn ${i===0?'active':''}" onclick="selectDrink(${i})">${d.name}</button>`
+  ).join('');
+}
+
+function selectDrink(idx) {
+  if (idx === state.activeDrink) return;
+  state.activeDrink = idx;
+  state.activeAddon = null;
+  document.querySelectorAll('.tab-btn').forEach((b,i) =>
+    b.classList.toggle('active', i===idx));
+  document.querySelectorAll('.addon-card').forEach(c => c.classList.remove('selected'));
+  updateOrderView(true);
+}
+
+/* ═══════════════════════════════════════════
+   BUILD SIZE ROW
+═══════════════════════════════════════════ */
+function buildSizeRow() {
+  const el = document.getElementById('size-row');
+  el.innerHTML = sizes.map(s =>
+    `<button class="size-btn ${s===state.activeSize?'active':''}" onclick="selectSize('${s}')">
+      ${s}<span>${sizeLabel[s]}</span>
+    </button>`
+  ).join('');
+}
+
+function selectSize(s) {
+  state.activeSize = s;
+  document.querySelectorAll('.size-btn').forEach(b =>
+    b.classList.toggle('active', b.textContent.trim().startsWith(s)));
+  updatePrice();
+}
+
+/* ═══════════════════════════════════════════
+   BUILD ADDON CAROUSEL
+═══════════════════════════════════════════ */
+function buildAddonCarousel() {
+  const el = document.getElementById('addon-carousel');
+  el.innerHTML = addons.map((a,i) =>
+    `<div class="addon-card" id="addon-${i}" onclick="selectAddon(${i})">
+      <div class="addon-img-wrap">
+        <img src="${a.img}" alt="${a.name}" onerror="this.src='${addonPlaceholder(i)}'">
+        <div class="addon-check">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+            <path d="M2 6l3 3 5-5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      <span class="addon-name">${a.name}</span>
+    </div>`
+  ).join('');
+}
+
+function addonPlaceholder(i) {
+  const colors = ['C8965A','D4A849','A3743E','8C7B6B','4A2F1A'];
+  const c = colors[i % colors.length];
+  return `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='58' height='58' viewBox='0 0 58 58'%3E%3Ccircle cx='29' cy='22' r='18' fill='%23${c}'/%3E%3Cellipse cx='29' cy='40' rx='22' ry='8' fill='%23${c}' opacity='0.5'/%3E%3C/svg%3E`;
+}
+
+function selectAddon(idx) {
+  if (state.activeAddon === idx) {
+    state.activeAddon = null;
+    document.getElementById(`addon-${idx}`).classList.remove('selected');
+  } else {
+    if (state.activeAddon !== null) {
+      document.getElementById(`addon-${state.activeAddon}`).classList.remove('selected');
+    }
+    state.activeAddon = idx;
+    document.getElementById(`addon-${idx}`).classList.add('selected');
+  }
+  updatePrice();
+}
+
+/* ═══════════════════════════════════════════
+   UPDATE ORDER VIEW
+═══════════════════════════════════════════ */
+function updateOrderView(animate) {
+  const drink = drinks[state.activeDrink];
+  const img = document.getElementById('hero-img');
+
+  if (animate) {
+    img.classList.remove('swap-in');
+    img.classList.add('swap-out');
+    setTimeout(() => {
+      img.src = drink.img;
+      img.classList.remove('swap-out');
+      img.classList.add('swap-in');
+    }, 320);
+
+    const name = document.getElementById('drink-name');
+    const desc = document.getElementById('drink-desc');
+    name.style.opacity = 0; desc.style.opacity = 0;
+    setTimeout(() => {
+      name.textContent = drink.name;
+      desc.textContent = drink.desc;
+      document.getElementById('flavor-tag').textContent = drink.tag;
+      name.style.opacity = 1; desc.style.opacity = 1;
+    }, 220);
+  } else {
+    img.src = drink.img;
+    document.getElementById('drink-name').textContent = drink.name;
+    document.getElementById('drink-desc').textContent = drink.desc;
+    document.getElementById('flavor-tag').textContent = drink.tag;
+  }
+  updatePrice();
+}
+
+function updatePrice() {
+  const drink = drinks[state.activeDrink];
+  const base = drink.prices[state.activeSize];
+  const addonCost = state.activeAddon !== null ? addons[state.activeAddon].price : 0;
+  const total = (base + addonCost).toFixed(2);
+
+  const badge = document.getElementById('price-badge');
+  badge.textContent = `$${base.toFixed(2)}`;
+  badge.classList.remove('bump');
+  void badge.offsetWidth;
+  badge.classList.add('bump');
+  setTimeout(() => badge.classList.remove('bump'), 200);
+
+  document.getElementById('btn-total').textContent = `$${total}`;
+}
+
+/* ═══════════════════════════════════════════
+   ADD TO CART
+═══════════════════════════════════════════ */
+function addToCart() {
+  const drink = drinks[state.activeDrink];
+  const base = drink.prices[state.activeSize];
+  const addon = state.activeAddon !== null ? addons[state.activeAddon] : null;
+  const total = base + (addon ? addon.price : 0);
+
+  state.cart.push({ drink, size: state.activeSize, addon, base, total, id: Date.now() });
+  updateCartBadge();
+  showToast(addon
+    ? `${drink.name} + ${addon.name} added`
+    : `${drink.name} added`);
+}
+
+function updateCartBadge() {
+  const el = document.getElementById('cart-count');
+  el.textContent = state.cart.length;
+  el.classList.toggle('show', state.cart.length > 0);
+}
+
+/* ═══════════════════════════════════════════
+   CART SCREEN
+═══════════════════════════════════════════ */
+function renderCart() {
+  const list = document.getElementById('cart-items-list');
+  const bottom = document.getElementById('cart-bottom');
+
+  if (state.cart.length === 0) {
+    list.innerHTML = `
+      <div class="cart-empty">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <path d="M16 10a4 4 0 01-8 0"/>
+        </svg>
+        <p>Nothing here yet</p>
+      </div>`;
+    bottom.innerHTML = '';
+    return;
+  }
+
+  list.innerHTML = state.cart.map((item, idx) => `
+    <div class="cart-item" style="animation-delay:${idx*0.06}s">
+      <div class="cart-visual">
+        <img class="cv-drink" src="${item.drink.img}" alt=""
+          onerror="this.src='${drinkPlaceholder()}'">
+        ${item.addon ? `<img class="cv-addon" src="${item.addon.img}" alt=""
+          onerror="this.src='${addonPlaceholder(item.addon.id-1)}'">` : ''}
+      </div>
+      <div class="cart-item-info">
+        <div class="ci-name">${item.drink.name}</div>
+        <div class="ci-sub">${item.size === 'S' ? '8' : item.size === 'M' ? '12' : '16'} oz${item.addon ? ` · ${item.addon.name}` : ''}</div>
+        <div class="ci-price">$${item.total.toFixed(2)}</div>
+      </div>
+      <button class="remove-btn" onclick="removeFromCart(${item.id})">×</button>
+    </div>
+  `).join('');
+
+  const subtotal = state.cart.reduce((s,i) => s + i.total, 0);
+  const tax = subtotal * 0.0825;
+  const grand = subtotal + tax;
+
+  bottom.innerHTML = `
+    <div class="cart-summary">
+      <div class="summary-row"><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
+      <div class="summary-row"><span>Tax (8.25%)</span><span>$${tax.toFixed(2)}</span></div>
+      <div class="summary-row total"><span>Total</span><span>$${grand.toFixed(2)}</span></div>
+      <button class="checkout-btn" onclick="goTo('receipt')">Confirm &amp; Pay</button>
+    </div>`;
+}
+
+function drinkPlaceholder() {
+  return `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='58' height='58' viewBox='0 0 58 58'%3E%3Crect x='14' y='18' width='30' height='32' rx='6' fill='%23C8965A'/%3E%3Cellipse cx='29' cy='18' rx='15' ry='5' fill='%23EDE3D5'/%3E%3C/svg%3E`;
+}
+
+function removeFromCart(id) {
+  state.cart = state.cart.filter(i => i.id !== id);
+  updateCartBadge();
+  renderCart();
+}
+
+/* ═══════════════════════════════════════════
+   RECEIPT SCREEN
+═══════════════════════════════════════════ */
+function renderReceipt() {
+  const subtotal = state.cart.reduce((s,i) => s + i.total, 0);
+  const tax = subtotal * 0.0825;
+  const grand = subtotal + tax;
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  const timeStr = now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  const orderNum = Math.floor(Math.random()*900)+100;
+
+  const barcodeBars = generateBarcode();
+
+  document.getElementById('receipt-body').innerHTML = `
+    <div class="receipt-card">
+      <div class="receipt-brand"><em>Brûlée</em> Coffee</div>
+      <div class="receipt-date">${dateStr} · ${timeStr} · Order #${orderNum}</div>
+      <hr class="receipt-divider">
+      ${state.cart.map(item => `
+        <div class="receipt-line">
+          <div>
+            <div class="rl-name">${item.drink.name} (${item.size})</div>
+            ${item.addon ? `<div class="rl-sub">+ ${item.addon.name}</div>` : ''}
+          </div>
+          <div class="rl-price">$${item.total.toFixed(2)}</div>
+        </div>
+      `).join('')}
+      <hr class="receipt-divider">
+      <div class="receipt-line" style="color:var(--warm-gray);font-size:13px">
+        <span>Tax</span><span>$${tax.toFixed(2)}</span>
+      </div>
+      <div class="receipt-total"><span>Total Paid</span><span>$${grand.toFixed(2)}</span></div>
+      <div class="barcode-wrap">
+        <svg class="barcode-svg" viewBox="0 0 300 60" xmlns="http://www.w3.org/2000/svg">
+          ${barcodeBars}
+        </svg>
+        <div class="barcode-num">${generateBarcodeNum()}</div>
+      </div>
+    </div>`;
+}
+
+function generateBarcode() {
+  let bars = '';
+  let x = 0;
+  while (x < 300) {
+    const w = Math.random() < 0.4 ? 3 : Math.random() < 0.5 ? 2 : 1;
+    const isBar = Math.random() > 0.45;
+    if (isBar) {
+      bars += `<rect x="${x}" y="4" width="${w}" height="52" fill="#2C1A0E"/>`;
+    }
+    x += w + (isBar ? 0 : 1);
+  }
+  return bars;
+}
+
+function generateBarcodeNum() {
+  return Array.from({length:13}, () => Math.floor(Math.random()*10)).join('').replace(/(.{4})/g,'$1 ').trim();
+}
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+function goTo(screen) {
+  const order = ['order','cart','receipt'];
+  const from = order.indexOf(state.currentScreen);
+  const to   = order.indexOf(screen);
+
+  if (screen === 'cart') renderCart();
+  if (screen === 'receipt') renderReceipt();
+
+  const fromEl = document.getElementById(`screen-${state.currentScreen}`);
+  const toEl   = document.getElementById(`screen-${screen}`);
+
+  fromEl.classList.remove('active');
+  fromEl.classList.add(to > from ? 'hidden-left' : 'hidden-right');
+  toEl.classList.remove('hidden-left','hidden-right');
+  toEl.classList.add('active');
+
+  state.currentScreen = screen;
+}
+
+function newOrder() {
+  state.cart = [];
+  state.activeAddon = null;
+  updateCartBadge();
+  document.querySelectorAll('.addon-card').forEach(c => c.classList.remove('selected'));
+  updatePrice();
+
+  // snap all screens back without animation
+  document.getElementById('screen-order').classList.add('active');
+  document.getElementById('screen-order').classList.remove('hidden-left','hidden-right');
+  document.getElementById('screen-cart').classList.add('hidden-right');
+  document.getElementById('screen-cart').classList.remove('active','hidden-left');
+  document.getElementById('screen-receipt').classList.add('hidden-right');
+  document.getElementById('screen-receipt').classList.remove('active','hidden-left');
+  state.currentScreen = 'order';
+}
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+/* ─── GO ─── */
+init();
+</script>
 </body>
 </html>
